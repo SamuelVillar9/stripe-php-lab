@@ -19,7 +19,7 @@ function checkout(string $key, string $order): array {
     if (!preg_match('/^sk_test_[A-Za-z0-9_]+$/D', $key)) {
         throw new RuntimeException('Configura una clave secreta de prueba (sk_test_).');
     }
-    $return = 'http://127.0.0.1:8000/';
+    $return = 'http://127.0.0.1:8000/ejemplos/checkout/';
     $params = [
         'mode' => 'payment',
         'client_reference_id' => $order,
