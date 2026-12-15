@@ -7,9 +7,16 @@ permissions:
 jobs:
   php:
     runs-on: ubuntu-latest
-    container: php:8.3-cli
+    strategy:
+      matrix:
+        php: ["8.3", "8.5"]
+    container: php:${{ matrix.php }}-cli
     steps:
       - uses: actions/checkout@v4
+      - name: Comprobar cURL y que no se use curl_close
+        run: |
+          php --ri curl
+          if grep -RE 'curl_close[[:space:]]*\(' src public; then exit 1; fi
       - run: find src public tests -name '*.php' -print0 | xargs -0 -n1 php -l
       - run: php tests/lab.php
       - run: php tests/capture.php
