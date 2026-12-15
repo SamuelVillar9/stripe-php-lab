@@ -15,7 +15,7 @@ La portada `/` enlaza todos los ejemplos. Cada ejercicio tiene su propio `index.
 Necesitas PHP 8.x (por ejemplo, el de Herd), con las extensiones **cURL y PDO SQLite**, y [Stripe CLI](https://docs.stripe.com/stripe-cli/install) para el ejercicio 01 (el 02 y el 03 solo necesitan cURL). Desde PowerShell:
 
 ~~~powershell
-git clone -b php-checkout-lab https://github.com/SamuelVillar9/stripe-php-lab.git
+git clone https://github.com/SamuelVillar9/stripe-php-lab.git
 cd stripe-php-lab
 php -v
 php -m | Select-String 'curl|pdo_sqlite'
@@ -37,6 +37,21 @@ php -S 127.0.0.1:8000 -t public
 ~~~
 
 4. Abre <http://127.0.0.1:8000> y elige **Checkout y webhook**. Inicia el Checkout de la camiseta ficticia de **12 €**. Usa la tarjeta de prueba `4242 4242 4242 4242`, una fecha futura, cualquier CVC válido de tres dígitos y datos ficticios. Vuelve al laboratorio y actualiza el estado si el webhook aún no ha llegado.
+
+## Stripe Agent y Codex (opcional)
+
+Si `stripe login` sugiere `stripe agent setup`, puedes ignorar ese aviso y continuar con `stripe listen`. El comando instala herramientas del asistente de programación en tu entorno; no instala una dependencia de la aplicación PHP.
+
+Este proyecto ya incluye la [guía local `stripe-php-lab`](.agents/skills/stripe-php-lab/SKILL.md) para trabajar con Codex sin enlazar tu cuenta de Stripe. Abre el proyecto desde la raíz y, si usas Codex CLI, puedes invocar la guía como `$stripe-php-lab`.
+
+Si quieres instalar el plugin oficial de Stripe en tu Codex local, revisa primero lo que detecta la CLI y ejecuta el segundo comando solo si quieres continuar:
+
+~~~powershell
+stripe agent setup --client codex --status
+stripe agent setup --client codex
+~~~
+
+El instalador oficial puede configurar el MCP de Stripe además de las skills. El laboratorio no necesita el MCP ni acceso a datos de tu cuenta. Nunca pegues claves ni subas la configuración de autenticación al repositorio público. [Documentación de Stripe Agent Setup](https://docs.stripe.com/cli/agent/setup).
 
 ## Ejercicio 01: qué observar
 
