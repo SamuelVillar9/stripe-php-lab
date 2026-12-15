@@ -6,12 +6,13 @@ Laboratorio en **PHP 8 puro**. Sin Laravel, Composer ni SDK. Solo local y en san
 | --- | --- | --- |
 | 01 · Checkout y webhook | `/ejemplos/checkout/` | Pago de 12 €, notificación firmada y actualización idempotente en SQLite |
 | 02 · Autorización y captura | `/ejemplos/captura-manual/` | Reserva de 20 €, consulta del PaymentIntent y captura manual desde PHP |
+| 03 · Reembolsos | `/ejemplos/reembolsos/` | Pago de 15 €, devolución parcial de 5 € o total y consulta independiente |
 
-La portada `/` enlaza ambos ejemplos. Cada ejercicio tiene su propio `index.php` dentro de `public/ejemplos/`.
+La portada `/` enlaza todos los ejemplos. Cada ejercicio tiene su propio `index.php` dentro de `public/ejemplos/`.
 
 ## Arranque en Windows
 
-Necesitas PHP 8.x (por ejemplo, el de Herd), con las extensiones **cURL y PDO SQLite**, y [Stripe CLI](https://docs.stripe.com/stripe-cli/install) para el ejercicio 01 (el 02 solo necesita cURL). Desde PowerShell:
+Necesitas PHP 8.x (por ejemplo, el de Herd), con las extensiones **cURL y PDO SQLite**, y [Stripe CLI](https://docs.stripe.com/stripe-cli/install) para el ejercicio 01 (el 02 y el 03 solo necesitan cURL). Desde PowerShell:
 
 ~~~powershell
 git clone -b php-checkout-lab https://github.com/SamuelVillar9/stripe-php-lab.git
@@ -27,7 +28,7 @@ php -m | Select-String 'curl|pdo_sqlite'
 stripe listen --events checkout.session.completed,checkout.session.async_payment_succeeded --forward-to http://127.0.0.1:8000/ejemplos/checkout/webhook.php
 ~~~
 
-3. En otra terminal, dentro del repo, introduce la clave de prueba. Si vas a probar el ejercicio 01, introduce también el secreto `whsec_` que imprime **ese** proceso de Stripe CLI (si solo haces el 02, omite esa línea). Los siguientes comandos los piden de forma enmascarada y solo los conservan en esa terminal y sus procesos hijos:
+3. En otra terminal, dentro del repo, introduce la clave de prueba. Si vas a probar el ejercicio 01, introduce también el secreto `whsec_` que imprime **ese** proceso de Stripe CLI (si solo haces el 02 o el 03, omite esa línea). Los siguientes comandos los piden de forma enmascarada y solo los conservan en esa terminal y sus procesos hijos:
 
 ~~~powershell
 $env:STRIPE_SECRET_KEY = [System.Net.NetworkCredential]::new('', (Read-Host 'Clave sk_test_ del sandbox' -AsSecureString)).Password
@@ -53,6 +54,15 @@ php -S 127.0.0.1:8000 -t public
 
 El ejercicio 02 consulta la API para mostrar estados; no simula un flujo de envíos ni sustituye los webhooks en una aplicación real. Usa una sesión de navegador para seguir una reserva a la vez. [Guía de autorización y captura](https://docs.stripe.com/payments/place-a-hold-on-a-payment-method).
 
+## Ejercicio 03: reembolso parcial o total
+
+1. Abre **Reembolsos**, pulsa **Pagar 15 € de prueba** y usa una tarjeta de prueba en Checkout.
+2. Vuelve y elige **Devolver 5 €** o **Devolver 15 €**. El servidor verifica que Stripe recibió el pago de ese pedido y solo admite esos dos importes. La devolución se solicita al medio de pago original.
+3. Observa el ID del pago, el ID independiente del reembolso y su estado. Que hayas solicitado la devolución no significa que se haya completado. Puedes actualizar el estado sin solicitarla otra vez.
+4. Si falla la comunicación y no se sabe el resultado, **Reintentar la misma solicitud** reutiliza la misma clave de idempotencia durante una hora. Pasado ese tiempo, consulta el panel del sandbox antes de continuar. Para probar la otra variante, crea un pedido nuevo al terminar.
+
+El ejercicio no usa webhooks. En una aplicación real también se conciliarían las actualizaciones asíncronas. [API de reembolsos](https://docs.stripe.com/api/refunds/create).
+
 ## Qué hace cada archivo
 
 - `src/lab.php`: llama a `POST /v1/checkout/sessions` por cURL, comprueba la firma del webhook y actualiza el pedido de forma idempotente.
@@ -60,10 +70,11 @@ El ejercicio 02 consulta la API para mostrar estados; no simula un flujo de env�
 - `public/ejemplos/checkout/index.php`: inicia Checkout y consulta el pedido.
 - `public/ejemplos/captura-manual/index.php` y `src/capture.php`: consulta y captura de la reserva de prueba.
 - `public/ejemplos/checkout/webhook.php`: recibe el evento firmado. El destino antiguo `/webhook.php` sigue funcionando. El secreto del webhook no es la clave API.
+- `public/ejemplos/reembolsos/index.php` y `src/refunds.php`: pago de prueba, reembolso y consulta de estado.
 - `var/orders.sqlite`: datos locales fuera de la raíz pública y excluidos de Git.
 - `tests/lab.php`: pruebas con datos ficticios, sin Stripe ni credenciales.
 
-Ejecutar pruebas: `php tests/lab.php` y `php tests/capture.php`. El laboratorio no guarda datos de tarjetas. El servidor integrado de PHP es solo para local. No lo abras en Internet. 
+Ejecutar pruebas: `php tests/lab.php`, `php tests/capture.php` y `php tests/refunds.php`. El laboratorio no guarda datos de tarjetas. El servidor integrado de PHP es solo para local. No lo abras en Internet.
 
 Referencias: [crear sesión](https://docs.stripe.com/api/checkout/sessions/create), [verificar webhooks](https://docs.stripe.com/webhooks/signature) y [confirmar el cobro en Checkout](https://docs.stripe.com/checkout/fulfillment).
 

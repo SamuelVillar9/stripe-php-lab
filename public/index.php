@@ -8,7 +8,7 @@ declare(strict_types=1);
 <body><main>
 <p class="eyebrow">PHP 8 · Sandbox de Stripe</p>
 <h1>Laboratorio de pagos</h1>
-<p>Dos ejercicios para seguir un pago desde PHP y entender qué confirma Stripe en cada paso. Sin frameworks, SDK ni dinero real.</p>
+<p>Tres ejercicios para seguir un pago desde PHP y entender qué confirma Stripe en cada paso. Sin frameworks, SDK ni dinero real.</p>
 <div class="grid">
 <article class="card"><p class="eyebrow">Ejercicio 01</p><h2>Checkout y webhook</h2>
 <p>Crea un pedido, completa el pago en Stripe y comprueba por qué volver a la tienda no basta para marcarlo como pagado.</p>
@@ -16,5 +16,8 @@ declare(strict_types=1);
 <article class="card"><p class="eyebrow">Ejercicio 02</p><h2>Autorización y captura</h2>
 <p>Simula una reserva de 20 €. Autoriza la tarjeta en Stripe y vuelve al laboratorio para capturar el importe cuando tú decidas.</p>
 <a href="/ejemplos/captura-manual/">Abrir captura manual</a></article>
+<article class="card"><p class="eyebrow">Ejercicio 03</p><h2>Reembolsos</h2>
+<p>Paga 15 € en el sandbox y prueba una devolución parcial o total. Consulta el estado del reembolso aparte del pago.</p>
+<a href="/ejemplos/reembolsos/">Abrir reembolsos</a></article>
 </div>
 </main></body></html>

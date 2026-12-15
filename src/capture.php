@@ -8,7 +8,7 @@ function captureTestKey(string $key): bool {
     return preg_match('/^sk_test_[A-Za-z0-9_]+$/D', $key) === 1;
 }
 
-function captureStripeRequest(string $key, string $method, string $path, array $params = [], ?string $requestKey = null): array {
+function captureStripeRequest(string $key, string $method, string $path, array $params = [], ?string $requestKey = null, bool $allowRefundWithoutMode = false): array {
     if (!captureTestKey($key)) throw new RuntimeException('Configura una clave de prueba.');
     $ch = curl_init('https://api.stripe.com/v1/' . $path);
     $headers = ['Authorization: Bearer ' . $key];
@@ -29,7 +29,9 @@ function captureStripeRequest(string $key, string $method, string $path, array $
             : 'No se pudo confirmar la respuesta de Stripe. Actualiza el estado antes de reintentar.');
     }
     $data = json_decode($body, true, 512, JSON_THROW_ON_ERROR);
-    if (!is_array($data) || ($data['livemode'] ?? null) !== false) {
+    // Refund no siempre incluye livemode; la petición sigue limitada a sk_test_.
+    if (!is_array($data) || (($data['livemode'] ?? null) !== false &&
+        !($allowRefundWithoutMode && ($data['object'] ?? null) === 'refund' && !array_key_exists('livemode', $data)))) {
         throw new RuntimeException('No es una respuesta válida del sandbox.');
     }
     return $data;

@@ -10,7 +10,7 @@ for ($i=0; $i<30; ++$i) {
     if ($status !== '') break;
     usleep(100000);
 }
-foreach (['/ejemplos/checkout/' => 'De Checkout al webhook', '/ejemplos/captura-manual/' => 'Autorización y captura'] as $path=>$title) {
+foreach (['/ejemplos/checkout/' => 'De Checkout al webhook', '/ejemplos/captura-manual/' => 'Autorización y captura', '/ejemplos/reembolsos/' => 'Reembolsos'] as $path=>$title) {
     [$status, $html] = page($path);
     if (!str_contains($home, 'href="'.$path.'"') || !str_contains($status, ' 200 ') ||
         !str_contains($html, $title) || !str_contains($html, 'href="/"')) {
