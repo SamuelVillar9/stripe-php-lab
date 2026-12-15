@@ -36,6 +36,7 @@ function checkout(string $key, string $order): array {
         ]],
     ];
     $ch = curl_init('https://api.stripe.com/v1/checkout/sessions');
+    if ($ch === false) throw new RuntimeException('No se pudo inicializar cURL.');
     curl_setopt_array($ch, [
         CURLOPT_POST => true,
         CURLOPT_POSTFIELDS => http_build_query($params, '', '&', PHP_QUERY_RFC3986),
@@ -50,7 +51,6 @@ function checkout(string $key, string $order): array {
     ]);
     $raw = curl_exec($ch);
     $status = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-    curl_close($ch);
     if (!is_string($raw) || $status < 200 || $status >= 300) {
         throw new RuntimeException('Stripe no creó la sesión. HTTP ' . $status . '. Consulta los registros de API en el sandbox.');
     }

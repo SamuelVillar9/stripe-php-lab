@@ -11,6 +11,7 @@ function captureTestKey(string $key): bool {
 function captureStripeRequest(string $key, string $method, string $path, array $params = [], ?string $requestKey = null, bool $allowRefundWithoutMode = false): array {
     if (!captureTestKey($key)) throw new RuntimeException('Configura una clave de prueba.');
     $ch = curl_init('https://api.stripe.com/v1/' . $path);
+    if ($ch === false) throw new RuntimeException('No se pudo inicializar cURL.');
     $headers = ['Authorization: Bearer ' . $key];
     $post = $method === 'POST';
     if ($post) {
@@ -23,7 +24,6 @@ function captureStripeRequest(string $key, string $method, string $path, array $
         CURLOPT_CONNECTTIMEOUT => 5, CURLOPT_TIMEOUT => 15]);
     $body = curl_exec($ch);
     $status = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-    curl_close($ch);
     if (!is_string($body) || $status < 200 || $status >= 300) {
         throw new RuntimeException($status ? "Stripe respondió HTTP $status. Consulta los registros del sandbox."
             : 'No se pudo confirmar la respuesta de Stripe. Actualiza el estado antes de reintentar.');
