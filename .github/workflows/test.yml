@@ -21,6 +21,9 @@ jobs:
       - run: php tests/lab.php
       - run: php tests/capture.php
       - run: php tests/refunds.php
+      - run: php tests/diagnostico.php
+      - run: php tests/payment-element.php
+      - run: php tests/subscriptions.php
       - name: Comprobar navegación local sin claves
         run: |
           php -S 127.0.0.1:8000 -t public > /tmp/stripe-lab-server.log 2>&1 &
