@@ -13,3 +13,5 @@ button:disabled{background:#5b6081;cursor:not-allowed}
 :focus-visible{outline:3px solid #735cea;outline-offset:3px}
 code{overflow-wrap:anywhere}dl{display:grid;gap:.3rem;grid-template-columns:max-content minmax(0,1fr)}dd{margin:0}
 [role=alert]{color:#8f182a}
+
+select{max-width:100%;margin:.5rem .65rem .5rem 0;padding:.58rem;border:1px solid var(--line);border-radius:.5rem;background:white;color:var(--ink);font:inherit}
